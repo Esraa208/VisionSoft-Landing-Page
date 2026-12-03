@@ -1,5 +1,6 @@
 import { useLayoutEffect } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { MotionConfig } from 'framer-motion'
 import { LoginCard } from '../components/LoginCard'
 import { Nav } from '../components/Nav'
 import { content, type Lang } from '../content'
@@ -25,9 +26,9 @@ export function LoginPage() {
   }
 
   return (
-    <>
-      <Nav copy={copy} lang={lang} setLang={(next) => navigate(`/${next}/login`)} />
+    <MotionConfig reducedMotion="user">
+      <Nav copy={copy} lang={lang} variant="dark" setLang={(next) => navigate(`/${next}/login`)} />
       <LoginCard copy={copy} lang={lang} />
-    </>
+    </MotionConfig>
   )
 }

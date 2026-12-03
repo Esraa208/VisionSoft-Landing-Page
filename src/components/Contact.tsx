@@ -134,7 +134,7 @@ export function Contact({ copy, lang }: { copy: Copy['contact']; lang: Lang }) {
           </ul>
         </div>
 
-        <div id="register" className="mx-auto mt-6 max-w-3xl rounded-[28px] bg-card p-5 text-ink shadow-[0_24px_70px_-36px_rgba(7,19,28,0.35)] ring-1 ring-ink/8 sm:p-8">
+        <div id="register" className="reveal mx-auto mt-6 max-w-3xl rounded-[28px] bg-card p-5 text-ink shadow-[0_24px_70px_-36px_rgba(7,19,28,0.35)] ring-1 ring-ink/8 sm:p-8">
           {ready ? (
             <div>
               <h3 className={cx('text-2xl font-bold', displayFont(lang))}>{copy.successTitle}</h3>

@@ -13,7 +13,7 @@ export function Work({ copy, lang }: { copy: Copy['work']; lang: Lang }) {
       <div>
         <ul className="grid gap-3">
           {copy.items.map((item) => (
-            <li key={item.title} className="flex items-center gap-3 rounded-2xl bg-card px-4 py-4 ring-1 ring-ink/8">
+            <li key={item.title} className="reveal lift flex items-center gap-3 rounded-2xl bg-card px-4 py-4 ring-1 ring-ink/8">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-signal text-ink">
                 <Icon name="check" className="h-4 w-4" />
               </span>
@@ -23,7 +23,7 @@ export function Work({ copy, lang }: { copy: Copy['work']; lang: Lang }) {
         </ul>
       </div>
 
-      <div className="relative min-h-96 overflow-hidden rounded-[32px] bg-navy px-8 py-12 text-white shadow-[0_24px_60px_-32px_rgba(12,39,68,0.7)]">
+      <div className="reveal relative min-h-96 overflow-hidden rounded-[32px] bg-navy px-8 py-12 text-white shadow-[0_24px_60px_-32px_rgba(12,39,68,0.7)]">
         <div aria-hidden="true" className="map-dots pointer-events-none absolute inset-0" />
         <RoutePanel />
         <div className="relative flex h-full flex-col items-start justify-between gap-10">

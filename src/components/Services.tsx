@@ -16,8 +16,9 @@ export function Services({ copy, lang }: { copy: Copy['services']; lang: Lang })
             return (
               <li
                 key={card.title}
+                style={{ animationDelay: `${index * 80}ms` }}
                 className={cx(
-                  'relative overflow-hidden rounded-3xl',
+                  'lift reveal relative overflow-hidden rounded-3xl',
                   featured
                     ? 'bg-navy p-6 text-white shadow-[0_24px_60px_-32px_rgba(12,39,68,0.7)] sm:p-8'
                     : 'bg-white px-5 py-5 shadow-[0_16px_36px_-26px_rgba(12,39,68,0.35)] ring-1 ring-ink/8',

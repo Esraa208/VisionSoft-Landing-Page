@@ -9,24 +9,24 @@ const CURRENT_STAGE = 2
 
 export function Hero({ copy, lang }: { copy: Copy['hero']; lang: Lang }) {
   return (
-    <section id="top" className="relative isolate overflow-hidden bg-canvas text-ink">
-      <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-12 pt-28 sm:pt-32 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pb-16 lg:pt-36">
+    <section id="top" className="relative z-10 text-ink">
+      <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-10 px-5 pb-12 pt-28 sm:pt-32 lg:grid-cols-2 lg:gap-16 lg:pb-10 lg:pt-6">
         <div className="rise">
-          <p className="inline-flex items-center gap-2 rounded-full bg-signal-soft px-3 py-1 text-xs font-bold text-signal-deep">
+          <p className="inline-flex items-center gap-2 rounded-full bg-white/78 px-3 py-1 text-xs font-bold text-signal-deep shadow-[0_10px_30px_-18px_rgba(12,39,68,0.2)] ring-1 ring-white/80 backdrop-blur-sm">
             <span className="h-1.5 w-1.5 rounded-full bg-signal" />
             {copy.badge}
           </p>
 
           <h1
             className={cx(
-              'mt-5 max-w-lg text-[1.7rem] font-extrabold leading-snug sm:text-4xl lg:text-[2.6rem]',
+              'mt-5 max-w-xl text-[1.95rem] font-extrabold leading-[1.12] sm:text-5xl lg:text-[3.9rem] xl:text-[4.25rem]',
               lang === 'en' && 'font-display tracking-tight leading-[1.1]',
             )}
           >
             {copy.titleLead} <span className="text-signal">{copy.titleAccent}</span>
           </h1>
 
-          <p className="mt-4 max-w-md text-base leading-relaxed text-mist">{copy.lede}</p>
+          <p className="mt-5 max-w-lg text-base leading-8 text-mist sm:text-lg">{copy.lede}</p>
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
             <a href="#preview" className={cx(btnBase, btnPrimary, 'rounded-full px-5 py-3')}>
@@ -38,7 +38,7 @@ export function Hero({ copy, lang }: { copy: Copy['hero']; lang: Lang }) {
             </a>
           </div>
 
-          <ul className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-x-5">
+          <ul className="mt-8 flex flex-col gap-3 text-sm sm:flex-row sm:flex-wrap sm:gap-x-6">
             {copy.assurances.map((item, index) => (
               <li key={item} className="inline-flex items-center gap-2 text-sm text-mist">
                 <Icon name={assuranceIcons[index] ?? 'check'} className="h-4 w-4 shrink-0 text-signal-deep" />
@@ -48,7 +48,7 @@ export function Hero({ copy, lang }: { copy: Copy['hero']; lang: Lang }) {
           </ul>
         </div>
 
-        <div className="rise mx-auto w-full max-w-md lg:max-w-none" style={{ animationDelay: '120ms' }}>
+        <div className="reveal w-full max-w-md lg:max-w-none lg:justify-self-end" style={{ animationDelay: '140ms' }}>
           <article className="rounded-3xl bg-white p-5 shadow-[0_24px_60px_-32px_rgba(12,39,68,0.28)] ring-1 ring-ink/8 sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -56,7 +56,7 @@ export function Hero({ copy, lang }: { copy: Copy['hero']; lang: Lang }) {
                 <h2 className={cx('mt-1 text-lg font-bold', lang === 'en' && 'font-display tracking-tight')}>{copy.console.title}</h2>
               </div>
               <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-signal-soft px-2.5 py-1 text-[11px] font-bold text-signal-deep">
-                <span className="h-1.5 w-1.5 rounded-full bg-signal" />
+                <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-signal" />
                 {copy.console.stages[CURRENT_STAGE]}
               </span>
             </div>

@@ -13,7 +13,8 @@ export function Process({ copy, lang }: { copy: Copy['process']; lang: Lang }) {
         {copy.steps.map((step, index) => (
           <li
             key={step.title}
-            className="rounded-2xl bg-white px-5 py-6 shadow-[0_16px_36px_-26px_rgba(12,39,68,0.45)] ring-1 ring-ink/8"
+            className="lift reveal rounded-2xl bg-white px-5 py-6 shadow-[0_16px_36px_-26px_rgba(12,39,68,0.45)] ring-1 ring-ink/8"
+            style={{ animationDelay: `${index * 80}ms` }}
           >
             <div className="flex items-center gap-3.5">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-signal-soft text-signal-deep">

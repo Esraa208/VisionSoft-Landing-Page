@@ -13,7 +13,7 @@ export function SectionHeading({ eyebrow, title, lede, lang, tone = 'light' }: S
   const dark = tone === 'dark'
 
   return (
-    <div className="mx-auto max-w-2xl text-center">
+    <div className="reveal mx-auto max-w-2xl text-center">
       <p
         className={cx(
           'inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold',

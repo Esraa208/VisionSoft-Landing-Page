@@ -15,7 +15,8 @@ export function Why({ copy, lang }: { copy: Copy['why']; lang: Lang }) {
           {copy.points.map((point, index) => (
             <li
               key={point.title}
-              className="lift group relative overflow-hidden rounded-3xl bg-card p-6 ring-1 ring-ink/8"
+              className="lift reveal group relative overflow-hidden rounded-3xl bg-card p-6 ring-1 ring-ink/8"
+              style={{ animationDelay: `${index * 70}ms` }}
             >
               <span
                 aria-hidden="true"

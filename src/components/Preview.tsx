@@ -8,7 +8,6 @@ import { SectionHeading } from './SectionHeading'
 import { btnBase, btnPrimary } from './styles'
 
 const stageIcons: IconName[] = ['clock', 'warehouse', 'truck', 'check']
-const sampleCodes = ['VS-0482-7731', 'VS-9910-4420']
 
 export function Preview({ copy, lang }: { copy: Copy['preview']; lang: Lang }) {
   const [code, setCode] = useState('')
@@ -78,26 +77,10 @@ export function Preview({ copy, lang }: { copy: Copy['preview']; lang: Lang }) {
             onSubmit={onSubmit}
             className="glass-dark rounded-3xl p-4 shadow-[0_32px_90px_-30px_rgba(0,0,0,0.75)] sm:rounded-[2rem] sm:p-7"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="flex items-center gap-2 text-sm font-semibold text-white/85">
-                <Icon name="pin" className="h-4 w-4 text-signal" />
-                {copy.fieldLabel}
-              </p>
-              <div className="flex items-center gap-1.5 text-xs">
-                <span className="text-white/45">{lang === 'ar' ? 'جرّب:' : 'Try:'}</span>
-                {sampleCodes.map((sample) => (
-                  <button
-                    key={sample}
-                    type="button"
-                    onClick={() => triggerSearch(sample)}
-                    className="rounded-full border border-white/12 bg-white/6 px-2.5 py-1 font-display text-[11px] font-semibold text-white/80 transition hover:border-signal/50 hover:bg-signal/15 hover:text-white"
-                    dir="ltr"
-                  >
-                    {sample}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <p className="flex items-center gap-2 text-sm font-semibold text-white/85">
+              <Icon name="pin" className="h-4 w-4 text-signal" />
+              {copy.fieldLabel}
+            </p>
 
             <div className="mt-4 flex flex-col gap-3 sm:flex-row">
               <label className="flex flex-1 items-center gap-3 rounded-full border border-white/15 bg-[#06111e]/80 px-4 py-3 text-sm text-white transition focus-within:border-signal focus-within:ring-4 focus-within:ring-signal/20">

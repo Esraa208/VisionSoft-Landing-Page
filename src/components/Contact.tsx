@@ -8,44 +8,62 @@ import { EASE_OUT, Reveal, SpotlightCard } from './Motion'
 import { SectionHeading } from './SectionHeading'
 import { arrowNudge, btnBase, btnGhost, btnPrimary } from './styles'
 
-type FieldName =
-  | 'customerAr'
-  | 'customerEn'
-  | 'name'
-  | 'phone'
-  | 'login'
-  | 'governorate'
-  | 'area'
-  | 'address'
-  | 'pickup'
-  | 'returns'
-  | 'password'
-  | 'confirm'
+type Role = 'client' | 'courier'
+
+interface ClientFormState {
+  nameAr: string
+  nameEn: string
+  storeName: string
+  phone: string
+  username: string
+  password: string
+  address: string
+  returnsAddress: string
+  allowOpen: boolean
+}
+
+interface CourierFormState {
+  nameAr: string
+  nameEn: string
+  phone: string
+  nationalId: string
+  username: string
+  password: string
+  address: string
+}
+
+type FieldName = 'nameAr' | 'nameEn' | 'phone' | 'nationalId' | 'username' | 'password'
 type Errors = Partial<Record<FieldName, string>>
+
+const initialClientForm: ClientFormState = {
+  nameAr: '',
+  nameEn: '',
+  storeName: '',
+  phone: '',
+  username: '',
+  password: '',
+  address: '',
+  returnsAddress: '',
+  allowOpen: false,
+}
+
+const initialCourierForm: CourierFormState = {
+  nameAr: '',
+  nameEn: '',
+  phone: '',
+  nationalId: '',
+  username: '',
+  password: '',
+  address: '',
+}
 
 const fieldClass =
   'w-full rounded-2xl border border-line bg-canvas py-3 text-sm text-ink outline-none transition placeholder:text-mist/65 focus:border-signal focus:bg-white focus:ring-4 focus:ring-signal/15'
 
-const wizardSteps = {
-  ar: ['بيانات التاجر', 'عناوين الاستلام', 'الأمان والتأكيد'],
-  en: ['Merchant Info', 'Pickup & Returns', 'Security & Finish'],
-}
-
 export function Contact({ copy, lang }: { copy: Copy['contact']; lang: Lang }) {
-  const [step, setStep] = useState(0)
-  const [customerAr, setCustomerAr] = useState('')
-  const [customerEn, setCustomerEn] = useState('')
-  const [name, setName] = useState('')
-  const [phone, setPhone] = useState('')
-  const [login, setLogin] = useState('')
-  const [governorate, setGovernorate] = useState('')
-  const [area, setArea] = useState('')
-  const [address, setAddress] = useState('')
-  const [pickup, setPickup] = useState('')
-  const [returns, setReturns] = useState('')
-  const [allowOpen, setAllowOpen] = useState(false)
-  const [password, setPassword] = useState('')
-  const [confirm, setConfirm] = useState('')
+  const [role, setRole] = useState<Role>('client')
+  const [clientForm, setClientForm] = useState<ClientFormState>(initialClientForm)
+  const [courierForm, setCourierForm] = useState<CourierFormState>(initialCourierForm)
   const [showPass, setShowPass] = useState(false)
   const [errors, setErrors] = useState<Errors>({})
   const [ready, setReady] = useState(false)
@@ -54,62 +72,98 @@ export function Contact({ copy, lang }: { copy: Copy['contact']; lang: Lang }) {
     setErrors({})
   }, [lang])
 
-  const message = useMemo(() => {
-    return [
-      copy.title,
-      `${copy.customerAr}: ${customerAr}`,
-      `${copy.customerEn}: ${customerEn}`,
-      `${copy.name}: ${name}`,
-      `${copy.phone}: ${phone}`,
-      `${copy.login}: ${login}`,
-      `${copy.governorate}: ${governorate}`,
-      `${copy.area}: ${area}`,
-      `${copy.address}: ${address}`,
-      `${copy.pickup}: ${pickup}`,
-      `${copy.returns}: ${returns}`,
-      `${copy.allowOpen}: ${allowOpen ? copy.allowOpenYes : copy.allowOpenNo}`,
-    ].join('\n')
-  }, [address, allowOpen, area, copy, customerAr, customerEn, governorate, login, name, phone, pickup, returns])
+  useEffect(() => {
+    const onSelectRole = (event: Event) => {
+      const nextRole = (event as CustomEvent<Role>).detail
+      if (nextRole === 'client' || nextRole === 'courier') {
+        setRole(nextRole)
+        setErrors({})
+        setReady(false)
+      }
+    }
+    window.addEventListener('select-register-role', onSelectRole)
+    return () => window.removeEventListener('select-register-role', onSelectRole)
+  }, [])
 
-  function validateStep(targetStep: number): Errors {
-    const next: Errors = {}
-    if (targetStep === 0 || targetStep === -1) {
-      if (customerAr.trim().length < 2) next.customerAr = copy.errors.customerAr
-      if (customerEn.trim().length < 2 || !/[A-Za-z]/.test(customerEn)) next.customerEn = copy.errors.customerEn
-      if (name.trim().length < 2) next.name = copy.errors.name
-      const digits = phone.replace(/[^\d]/g, '')
-      if (digits.length < 8 || digits.length > 15) next.phone = copy.errors.phone
-      if (login.trim().length < 3 || /\s/.test(login)) next.login = copy.errors.login
-    }
-    if (targetStep === 1 || targetStep === -1) {
-      if (!governorate) next.governorate = copy.errors.governorate
-      if (!area) next.area = copy.errors.area
-      if (address.trim().length < 6) next.address = copy.errors.address
-      if (pickup.trim().length < 6) next.pickup = copy.errors.pickup
-      if (returns.trim().length < 6) next.returns = copy.errors.returns
-    }
-    if (targetStep === 2 || targetStep === -1) {
-      if (password.length < 8) next.password = copy.errors.password
-      if (password !== confirm) next.confirm = copy.errors.confirm
-    }
-    return next
+  function switchRole(nextRole: Role) {
+    if (nextRole === role) return
+    setRole(nextRole)
+    setErrors({})
+    setReady(false)
   }
 
-  function handleNext() {
-    const nextErrors = validateStep(step)
-    setErrors(nextErrors)
-    if (Object.keys(nextErrors).length === 0) {
-      setStep((s) => Math.min(s + 1, 2))
+  function resetCurrentForm() {
+    if (role === 'client') {
+      setClientForm(initialClientForm)
+    } else {
+      setCourierForm(initialCourierForm)
     }
+    setErrors({})
+  }
+
+  const activeTitle = role === 'client' ? copy.tabs.client : copy.tabs.courier
+
+  const message = useMemo(() => {
+    if (role === 'client') {
+      const lines = [
+        copy.tabs.client,
+        `${copy.nameAr}: ${clientForm.nameAr.trim()}`,
+      ]
+      if (clientForm.nameEn.trim()) lines.push(`${copy.nameEn}: ${clientForm.nameEn.trim()}`)
+      if (clientForm.storeName.trim()) lines.push(`${copy.storeName}: ${clientForm.storeName.trim()}`)
+      lines.push(`${copy.phone}: ${clientForm.phone.trim()}`)
+      lines.push(`${copy.username}: ${clientForm.username.trim()}`)
+      if (clientForm.address.trim()) lines.push(`${copy.address}: ${clientForm.address.trim()}`)
+      if (clientForm.returnsAddress.trim()) lines.push(`${copy.returnsAddress}: ${clientForm.returnsAddress.trim()}`)
+      lines.push(`${copy.allowOpen}: ${clientForm.allowOpen ? copy.allowOpenYes : copy.allowOpenNo}`)
+      return lines.join('\n')
+    }
+
+    const lines = [
+      copy.tabs.courier,
+      `${copy.nameAr}: ${courierForm.nameAr.trim()}`,
+    ]
+    if (courierForm.nameEn.trim()) lines.push(`${copy.nameEn}: ${courierForm.nameEn.trim()}`)
+    lines.push(`${copy.phone}: ${courierForm.phone.trim()}`)
+    if (courierForm.nationalId.trim()) lines.push(`${copy.nationalId}: ${courierForm.nationalId.trim()}`)
+    lines.push(`${copy.username}: ${courierForm.username.trim()}`)
+    if (courierForm.address.trim()) lines.push(`${copy.address}: ${courierForm.address.trim()}`)
+    return lines.join('\n')
+  }, [clientForm, copy, courierForm, role])
+
+  function validate(): Errors {
+    const next: Errors = {}
+    const current = role === 'client' ? clientForm : courierForm
+
+    if (current.nameAr.trim().length < 2) {
+      next.nameAr = copy.errors.nameAr
+    }
+    if (current.nameEn.trim() && !/[A-Za-z]/.test(current.nameEn)) {
+      next.nameEn = copy.errors.nameEn
+    }
+    const phoneDigits = current.phone.replace(/[^\d]/g, '')
+    if (phoneDigits.length < 8 || phoneDigits.length > 15) {
+      next.phone = copy.errors.phone
+    }
+    if (role === 'courier') {
+      const idDigits = courierForm.nationalId.replace(/\s+/g, '')
+      if (idDigits.length > 0 && !/^\d{14}$/.test(idDigits)) {
+        next.nationalId = copy.errors.nationalId
+      }
+    }
+    if (current.username.trim().length < 3 || /\s/.test(current.username)) {
+      next.username = copy.errors.username
+    }
+    if (current.password.length < 6) {
+      next.password = copy.errors.password
+    }
+
+    return next
   }
 
   function onSubmit(event: FormEvent) {
     event.preventDefault()
-    if (step < 2) {
-      handleNext()
-      return
-    }
-    const nextErrors = validateStep(-1)
+    const nextErrors = validate()
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length === 0) {
       setReady(true)
@@ -117,8 +171,7 @@ export function Contact({ copy, lang }: { copy: Copy['contact']; lang: Lang }) {
   }
 
   const whatsappHref = `https://wa.me/${copy.whatsappPhone}?text=${encodeURIComponent(message)}`
-  const mailHref = `mailto:${copy.studioEmail}?subject=${encodeURIComponent(copy.title)}&body=${encodeURIComponent(message)}`
-  const labels = wizardSteps[lang]
+  const mailHref = `mailto:${copy.studioEmail}?subject=${encodeURIComponent(activeTitle)}&body=${encodeURIComponent(message)}`
 
   return (
     <section id="contact" className="bg-section-contact relative overflow-hidden px-4 py-12 sm:px-5 sm:py-20 lg:py-28">
@@ -135,24 +188,24 @@ export function Contact({ copy, lang }: { copy: Copy['contact']; lang: Lang }) {
       <div className="relative mx-auto max-w-6xl">
         <SectionHeading eyebrow={copy.eyebrow} title={copy.title} lede={copy.lede} lang={lang} />
 
-        {/* Direct Contact Strip */}
-        <Reveal delay={0.08} className="mx-auto mt-8 max-w-3xl">
+        {/* Direct Contact Strip: 1. WhatsApp, 2. Email, 3. Single Call Card with 2 Numbers */}
+        <Reveal delay={0.08} className="mx-auto mt-8 max-w-4xl">
           <p className="text-center text-xs font-bold uppercase tracking-wider text-mist">{copy.reachTitle}</p>
-          <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+          <ul className="mt-3 grid gap-3 md:grid-cols-3">
             <li>
-              <SpotlightCard className="rounded-2xl bg-card ring-1 ring-ink/8 transition hover:ring-go/40">
+              <SpotlightCard className="h-full rounded-2xl bg-card ring-1 ring-ink/8 transition hover:ring-go/40">
                 <a
                   href={`https://wa.me/${copy.whatsappPhone}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center gap-3.5 px-4 py-4"
+                  className="flex h-full items-center gap-3 px-3.5 py-3 sm:gap-3.5 sm:px-4 sm:py-4"
                 >
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-go-soft text-go-deep">
-                    <Icon name="chat" />
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-go-soft text-go-deep sm:h-11 sm:w-11">
+                    <Icon name="chat" className="h-4 w-4 sm:h-5 sm:w-5" />
                   </span>
                   <span className="min-w-0">
                     <span className="block text-xs font-semibold text-mist">{copy.whatsappLabel}</span>
-                    <span dir="ltr" className="font-display text-sm font-bold text-ink">
+                    <span dir="ltr" className="font-display text-xs font-bold text-ink sm:text-sm">
                       +{copy.whatsappPhone}
                     </span>
                   </span>
@@ -160,18 +213,30 @@ export function Contact({ copy, lang }: { copy: Copy['contact']; lang: Lang }) {
               </SpotlightCard>
             </li>
             <li>
-              <SpotlightCard className="rounded-2xl bg-card ring-1 ring-ink/8 transition hover:ring-signal/40">
-                <a
-                  href={`mailto:${copy.studioEmail}`}
-                  className="flex items-center gap-3.5 px-4 py-4"
-                >
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-signal-soft text-signal-deep">
-                    <Icon name="mail" />
+              <SpotlightCard className="h-full rounded-2xl bg-card ring-1 ring-ink/8 transition hover:ring-signal/40">
+                <a href={`mailto:${copy.studioEmail}`} className="flex h-full items-center gap-3 px-3.5 py-3 sm:gap-3.5 sm:px-4 sm:py-4">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-signal-soft text-signal-deep sm:h-11 sm:w-11">
+                    <Icon name="mail" className="h-4 w-4 sm:h-5 sm:w-5" />
                   </span>
                   <span className="min-w-0">
                     <span className="block text-xs font-semibold text-mist">{copy.emailLabel}</span>
-                    <span dir="ltr" className="truncate text-sm font-bold text-ink">
+                    <span dir="ltr" className="block truncate text-xs font-bold text-ink sm:text-sm">
                       {copy.studioEmail}
+                    </span>
+                  </span>
+                </a>
+              </SpotlightCard>
+            </li>
+            <li>
+              <SpotlightCard className="h-full rounded-2xl bg-card ring-1 ring-ink/8 transition hover:ring-route/40">
+                <a href={copy.callPhone.href} className="flex h-full items-center gap-3 px-3.5 py-3 sm:gap-3.5 sm:px-4 sm:py-4">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-route-soft text-route-deep sm:h-11 sm:w-11">
+                    <Icon name="call" className="h-4 w-4 sm:h-5 sm:w-5" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-xs font-semibold text-mist">{copy.callLabel}</span>
+                    <span dir="ltr" className="font-display text-xs font-bold text-ink sm:text-sm">
+                      {copy.callPhone.display}
                     </span>
                   </span>
                 </a>
@@ -180,12 +245,46 @@ export function Contact({ copy, lang }: { copy: Copy['contact']; lang: Lang }) {
           </ul>
         </Reveal>
 
-        {/* 3-Step Interactive Merchant Registration Card */}
-        <Reveal delay={0.14} className="mx-auto mt-6 max-w-3xl">
+        {/* Dual Role Registration Card (Shipper / Client & Courier) */}
+        <Reveal delay={0.14} className="mx-auto mt-6 max-w-4xl">
           <div
             id="register"
             className="overflow-hidden rounded-3xl bg-card p-4 text-ink shadow-[0_28px_80px_-34px_rgba(6,16,27,0.32)] ring-1 ring-ink/8 sm:rounded-[2rem] sm:p-8"
           >
+            {/* Role Tab Switcher */}
+            <div
+              role="tablist"
+              aria-label={copy.title}
+              className="mb-6 grid grid-cols-2 gap-1.5 rounded-2xl border border-line bg-canvas p-1.5"
+            >
+              {(['client', 'courier'] as const).map((tabRole) => {
+                const active = role === tabRole
+                return (
+                  <button
+                    key={tabRole}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => switchRole(tabRole)}
+                    className={cx(
+                      'relative z-10 flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-xs font-bold transition-colors sm:gap-2 sm:px-3 sm:py-2.5 sm:text-sm',
+                      active ? 'text-white' : 'text-mist hover:text-ink',
+                    )}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="register-role-pill"
+                        transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                        className="absolute inset-0 -z-10 rounded-xl bg-gradient-to-r from-signal to-signal-bright shadow-md"
+                      />
+                    )}
+                    <Icon name={tabRole === 'client' ? 'user' : 'truck'} className="h-4 w-4 shrink-0" />
+                    <span>{copy.tabs[tabRole]}</span>
+                  </button>
+                )
+              })}
+            </div>
+
             {ready ? (
               <motion.div
                 initial={{ opacity: 0, scale: 0.96 }}
@@ -208,10 +307,7 @@ export function Contact({ copy, lang }: { copy: Copy['contact']; lang: Lang }) {
                     <Icon name="chat" className="h-4 w-4" />
                     {copy.whatsapp}
                   </a>
-                  <a
-                    href={mailHref}
-                    className={cx(btnBase, btnGhost, 'flex-1 rounded-2xl px-5 py-3.5')}
-                  >
+                  <a href={mailHref} className={cx(btnBase, btnGhost, 'flex-1 rounded-2xl px-5 py-3.5')}>
                     <Icon name="mail" className="h-4 w-4" />
                     {copy.emailCta}
                   </a>
@@ -225,306 +321,270 @@ export function Contact({ copy, lang }: { copy: Copy['contact']; lang: Lang }) {
                 </button>
               </motion.div>
             ) : (
-              <>
-                {/* Stepper Header */}
-                <div className="mb-5 sm:mb-7">
-                  <ol className="grid grid-cols-3 gap-1.5 sm:gap-2">
-                    {labels.map((label, idx) => {
-                      const active = idx === step
-                      const completed = idx < step
-                      return (
-                        <li key={label}>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (idx < step) setStep(idx)
-                            }}
-                            className={cx(
-                              'flex w-full flex-col items-start gap-2 rounded-2xl p-2.5 text-start transition sm:flex-row sm:items-center sm:px-3.5',
-                              active
-                                ? 'bg-signal-soft ring-1 ring-signal/25'
-                                : completed
-                                  ? 'bg-go-soft/70 hover:bg-go-soft'
-                                  : 'bg-canvas/70 opacity-70',
-                            )}
-                          >
-                            <span
-                              className={cx(
-                                'flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-display text-xs font-extrabold',
-                                active
-                                  ? 'bg-signal text-white'
-                                  : completed
-                                    ? 'bg-go text-white'
-                                    : 'bg-white text-mist ring-1 ring-line',
-                              )}
-                            >
-                              {completed ? <Icon name="check" className="h-3.5 w-3.5" /> : idx + 1}
-                            </span>
-                            <span className={cx('text-xs font-bold leading-tight sm:text-sm', active ? 'text-ink' : 'text-mist')}>
-                              {label}
-                            </span>
-                          </button>
-                        </li>
-                      )
-                    })}
-                  </ol>
-                  <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-canvas-deep">
+              <form onSubmit={onSubmit} noValidate>
+                <AnimatePresence mode="wait">
+                  {role === 'client' ? (
                     <motion.div
-                      className="h-full rounded-full bg-gradient-to-r from-signal to-amber"
-                      animate={{ width: `${((step + 1) / 3) * 100}%` }}
-                      transition={{ duration: 0.4, ease: EASE_OUT }}
-                    />
-                  </div>
-                </div>
-
-                <form onSubmit={onSubmit} noValidate>
-                  <AnimatePresence mode="wait">
-                    {step === 0 && (
-                      <motion.div
-                        key="step-0"
-                        initial={{ opacity: 0, x: lang === 'ar' ? -18 : 18 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: lang === 'ar' ? 18 : -18 }}
-                        transition={{ duration: 0.28, ease: EASE_OUT }}
-                        className="grid gap-4"
-                      >
-                        <div className="grid gap-4 sm:grid-cols-2">
-                          <Field label={copy.customerAr} error={errors.customerAr} htmlFor="biz-customer-ar" required>
-                            <input
-                              id="biz-customer-ar"
-                              dir="rtl"
-                              className={cx(fieldClass, 'px-4')}
-                              placeholder={copy.customerArPh}
-                              value={customerAr}
-                              onChange={(event) => setCustomerAr(event.target.value)}
-                            />
-                          </Field>
-                          <Field label={copy.customerEn} error={errors.customerEn} htmlFor="biz-customer-en" required>
-                            <input
-                              id="biz-customer-en"
-                              dir="ltr"
-                              autoComplete="off"
-                              className={cx(fieldClass, 'px-4')}
-                              placeholder={copy.customerEnPh}
-                              value={customerEn}
-                              onChange={(event) => setCustomerEn(event.target.value)}
-                            />
-                          </Field>
-                        </div>
-                        <div className="grid gap-4 sm:grid-cols-2">
-                          <Field label={copy.name} error={errors.name} htmlFor="biz-name" required>
-                            <input
-                              id="biz-name"
-                              className={cx(fieldClass, 'px-4')}
-                              placeholder={copy.namePh}
-                              value={name}
-                              onChange={(event) => setName(event.target.value)}
-                            />
-                          </Field>
-                          <Field label={copy.phone} error={errors.phone} htmlFor="biz-phone" required>
-                            <input
-                              id="biz-phone"
-                              dir="ltr"
-                              inputMode="tel"
-                              className={cx(fieldClass, 'px-4')}
-                              placeholder={copy.phonePh}
-                              value={phone}
-                              onChange={(event) => setPhone(event.target.value)}
-                            />
-                          </Field>
-                        </div>
-                        <Field label={copy.login} error={errors.login} htmlFor="biz-login" required>
+                      key="client-form"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      transition={{ duration: 0.24, ease: EASE_OUT }}
+                      className="grid gap-4"
+                    >
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <Field label={copy.nameAr} error={errors.nameAr} htmlFor="client-name-ar" required>
                           <input
-                            id="biz-login"
+                            id="client-name-ar"
+                            className={cx(fieldClass, 'px-4')}
+                            placeholder={copy.nameArPh}
+                            value={clientForm.nameAr}
+                            onChange={(e) => setClientForm({ ...clientForm, nameAr: e.target.value })}
+                          />
+                        </Field>
+                        <Field label={copy.nameEn} error={errors.nameEn} htmlFor="client-name-en">
+                          <input
+                            id="client-name-en"
+                            dir="ltr"
+                            autoComplete="off"
+                            className={cx(fieldClass, 'px-4')}
+                            placeholder={copy.nameEnPh}
+                            value={clientForm.nameEn}
+                            onChange={(e) => setClientForm({ ...clientForm, nameEn: e.target.value })}
+                          />
+                        </Field>
+                      </div>
+
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <Field label={copy.storeName} htmlFor="client-store">
+                          <input
+                            id="client-store"
+                            className={cx(fieldClass, 'px-4')}
+                            placeholder={copy.storeNamePh}
+                            value={clientForm.storeName}
+                            onChange={(e) => setClientForm({ ...clientForm, storeName: e.target.value })}
+                          />
+                        </Field>
+                        <Field label={copy.phone} error={errors.phone} htmlFor="client-phone" required>
+                          <input
+                            id="client-phone"
+                            dir="ltr"
+                            inputMode="tel"
+                            className={cx(fieldClass, 'px-4')}
+                            placeholder={copy.phonePh}
+                            value={clientForm.phone}
+                            onChange={(e) => setClientForm({ ...clientForm, phone: e.target.value })}
+                          />
+                        </Field>
+                      </div>
+
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <Field label={copy.username} error={errors.username} htmlFor="client-username" required>
+                          <input
+                            id="client-username"
                             dir="ltr"
                             autoComplete="username"
                             className={cx(fieldClass, 'px-4')}
-                            placeholder={copy.loginPh}
-                            value={login}
-                            onChange={(event) => setLogin(event.target.value)}
+                            placeholder={copy.usernamePh}
+                            value={clientForm.username}
+                            onChange={(e) => setClientForm({ ...clientForm, username: e.target.value })}
                           />
                         </Field>
-                      </motion.div>
-                    )}
-
-                    {step === 1 && (
-                      <motion.div
-                        key="step-1"
-                        initial={{ opacity: 0, x: lang === 'ar' ? -18 : 18 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: lang === 'ar' ? 18 : -18 }}
-                        transition={{ duration: 0.28, ease: EASE_OUT }}
-                        className="grid gap-4"
-                      >
-                        <div className="grid gap-4 sm:grid-cols-2">
-                          <Field label={copy.governorate} error={errors.governorate} htmlFor="biz-gov" required>
-                            <select
-                              id="biz-gov"
-                              className={cx(fieldClass, 'field-select ps-4')}
-                              value={governorate}
-                              onChange={(event) => setGovernorate(event.target.value)}
-                            >
-                              <option value="">{copy.governoratePh}</option>
-                              {copy.governorates.map((item) => (
-                                <option key={item} value={item}>
-                                  {item}
-                                </option>
-                              ))}
-                            </select>
-                          </Field>
-                          <Field label={copy.area} error={errors.area} htmlFor="biz-area" required>
-                            <select
-                              id="biz-area"
-                              className={cx(fieldClass, 'field-select ps-4')}
-                              value={area}
-                              onChange={(event) => setArea(event.target.value)}
-                            >
-                              <option value="">{copy.areaPh}</option>
-                              {copy.areas.map((item) => (
-                                <option key={item} value={item}>
-                                  {item}
-                                </option>
-                              ))}
-                            </select>
-                          </Field>
-                        </div>
-                        <Field label={copy.address} error={errors.address} htmlFor="biz-address" required>
-                          <input
-                            id="biz-address"
-                            className={cx(fieldClass, 'px-4')}
-                            placeholder={copy.addressPh}
-                            value={address}
-                            onChange={(event) => setAddress(event.target.value)}
-                          />
-                        </Field>
-                        <Field label={copy.pickup} error={errors.pickup} htmlFor="biz-pickup" required>
-                          <input
-                            id="biz-pickup"
-                            className={cx(fieldClass, 'px-4')}
-                            placeholder={copy.pickupPh}
-                            value={pickup}
-                            onChange={(event) => setPickup(event.target.value)}
-                          />
-                        </Field>
-                        <Field label={copy.returns} error={errors.returns} htmlFor="biz-returns" required>
-                          <input
-                            id="biz-returns"
-                            className={cx(fieldClass, 'px-4')}
-                            placeholder={copy.returnsPh}
-                            value={returns}
-                            onChange={(event) => setReturns(event.target.value)}
-                          />
-                        </Field>
-                      </motion.div>
-                    )}
-
-                    {step === 2 && (
-                      <motion.div
-                        key="step-2"
-                        initial={{ opacity: 0, x: lang === 'ar' ? -18 : 18 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: lang === 'ar' ? 18 : -18 }}
-                        transition={{ duration: 0.28, ease: EASE_OUT }}
-                        className="grid gap-4"
-                      >
-                        <div className="grid gap-4 sm:grid-cols-2">
-                          <Field label={copy.password} error={errors.password} htmlFor="biz-password" required>
-                            <div className="relative">
-                              <input
-                                id="biz-password"
-                                type={showPass ? 'text' : 'password'}
-                                autoComplete="new-password"
-                                dir="ltr"
-                                className={cx(fieldClass, 'ps-4 pe-11')}
-                                value={password}
-                                onChange={(event) => setPassword(event.target.value)}
-                              />
-                              <button
-                                type="button"
-                                onClick={() => setShowPass((v) => !v)}
-                                className="absolute end-3 top-1/2 -translate-y-1/2 text-mist transition hover:text-ink"
-                                aria-label={showPass ? 'Hide password' : 'Show password'}
-                              >
-                                <Icon name="eye" className="h-4 w-4" />
-                              </button>
-                            </div>
-                          </Field>
-                          <Field label={copy.confirm} error={errors.confirm} htmlFor="biz-confirm" required>
+                        <Field label={copy.password} error={errors.password} htmlFor="client-password" required>
+                          <div className="relative">
                             <input
-                              id="biz-confirm"
+                              id="client-password"
                               type={showPass ? 'text' : 'password'}
                               autoComplete="new-password"
                               dir="ltr"
-                              className={cx(fieldClass, 'px-4')}
-                              value={confirm}
-                              onChange={(event) => setConfirm(event.target.value)}
+                              className={cx(fieldClass, 'ps-4 pe-11')}
+                              placeholder={copy.passwordPh}
+                              value={clientForm.password}
+                              onChange={(e) => setClientForm({ ...clientForm, password: e.target.value })}
                             />
-                          </Field>
-                        </div>
+                            <button
+                              type="button"
+                              onClick={() => setShowPass((v) => !v)}
+                              className="absolute end-3 top-1/2 -translate-y-1/2 text-mist transition hover:text-ink"
+                              aria-label={showPass ? 'Hide password' : 'Show password'}
+                            >
+                              <Icon name={showPass ? 'eye' : 'eyeOff'} className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </Field>
+                      </div>
 
-                        <div className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-canvas/70 px-4 py-3.5">
-                          <span id="biz-open-label" className="text-sm font-semibold text-ink">
+                      <Field label={copy.address} htmlFor="client-address">
+                        <input
+                          id="client-address"
+                          className={cx(fieldClass, 'px-4')}
+                          placeholder={copy.addressPh}
+                          value={clientForm.address}
+                          onChange={(e) => setClientForm({ ...clientForm, address: e.target.value })}
+                        />
+                      </Field>
+
+                      <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
+                        <Field label={copy.returnsAddress} htmlFor="client-returns">
+                          <input
+                            id="client-returns"
+                            className={cx(fieldClass, 'px-4')}
+                            placeholder={copy.returnsAddressPh}
+                            value={clientForm.returnsAddress}
+                            onChange={(e) => setClientForm({ ...clientForm, returnsAddress: e.target.value })}
+                          />
+                        </Field>
+
+                        <div className="flex h-[46px] shrink-0 items-center justify-between gap-3 rounded-2xl border border-line bg-canvas/70 px-3.5">
+                          <span id="client-open-label" className="whitespace-nowrap text-xs font-semibold text-ink sm:text-sm">
                             {copy.allowOpen}
                           </span>
                           <button
                             type="button"
-                            id="biz-open"
+                            id="client-open"
                             role="switch"
                             dir="ltr"
-                            aria-checked={allowOpen}
-                            aria-labelledby="biz-open-label"
-                            onClick={() => setAllowOpen((value) => !value)}
+                            aria-checked={clientForm.allowOpen}
+                            aria-labelledby="client-open-label"
+                            onClick={() => setClientForm({ ...clientForm, allowOpen: !clientForm.allowOpen })}
                             className={cx(
-                              'relative h-7 w-12 shrink-0 rounded-full p-0.5 transition-colors',
-                              allowOpen ? 'bg-signal' : 'bg-canvas-deep',
+                              'relative h-6 w-10 shrink-0 rounded-full p-0.5 transition-colors',
+                              clientForm.allowOpen ? 'bg-signal' : 'bg-canvas-deep',
                             )}
                           >
                             <span
                               className={cx(
-                                'block h-6 w-6 rounded-full bg-white shadow-sm transition-transform',
-                                allowOpen ? 'translate-x-5' : 'translate-x-0',
+                                'block h-5 w-5 rounded-full bg-white shadow-sm transition-transform',
+                                clientForm.allowOpen ? 'translate-x-4' : 'translate-x-0',
                               )}
                             />
                           </button>
                         </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                      </div>
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="courier-form"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      transition={{ duration: 0.24, ease: EASE_OUT }}
+                      className="grid gap-4"
+                    >
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <Field label={copy.nameAr} error={errors.nameAr} htmlFor="courier-name-ar" required>
+                          <input
+                            id="courier-name-ar"
+                            className={cx(fieldClass, 'px-4')}
+                            placeholder={copy.nameArPh}
+                            value={courierForm.nameAr}
+                            onChange={(e) => setCourierForm({ ...courierForm, nameAr: e.target.value })}
+                          />
+                        </Field>
+                        <Field label={copy.nameEn} error={errors.nameEn} htmlFor="courier-name-en">
+                          <input
+                            id="courier-name-en"
+                            dir="ltr"
+                            autoComplete="off"
+                            className={cx(fieldClass, 'px-4')}
+                            placeholder={copy.nameEnPh}
+                            value={courierForm.nameEn}
+                            onChange={(e) => setCourierForm({ ...courierForm, nameEn: e.target.value })}
+                          />
+                        </Field>
+                      </div>
 
-                  {/* Wizard Navigation Controls */}
-                  <div className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-5">
-                    {step > 0 ? (
-                      <button
-                        type="button"
-                        onClick={() => setStep((s) => Math.max(s - 1, 0))}
-                        className={cx(btnBase, btnGhost, 'rounded-2xl px-5 py-3')}
-                      >
-                        {lang === 'ar' ? 'السابق' : 'Back'}
-                      </button>
-                    ) : (
-                      <span className="text-xs font-medium text-mist">
-                        {lang === 'ar' ? `الخطوة ${step + 1} من 3` : `Step ${step + 1} of 3`}
-                      </span>
-                    )}
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <Field label={copy.phone} error={errors.phone} htmlFor="courier-phone" required>
+                          <input
+                            id="courier-phone"
+                            dir="ltr"
+                            inputMode="tel"
+                            className={cx(fieldClass, 'px-4')}
+                            placeholder={copy.phonePh}
+                            value={courierForm.phone}
+                            onChange={(e) => setCourierForm({ ...courierForm, phone: e.target.value })}
+                          />
+                        </Field>
+                        <Field label={copy.nationalId} error={errors.nationalId} htmlFor="courier-nid">
+                          <input
+                            id="courier-nid"
+                            dir="ltr"
+                            inputMode="numeric"
+                            className={cx(fieldClass, 'px-4')}
+                            placeholder={copy.nationalIdPh}
+                            value={courierForm.nationalId}
+                            onChange={(e) => setCourierForm({ ...courierForm, nationalId: e.target.value })}
+                          />
+                        </Field>
+                      </div>
 
-                    {step < 2 ? (
-                      <button
-                        type="button"
-                        onClick={handleNext}
-                        className={cx(btnBase, btnPrimary, 'rounded-2xl px-6 py-3')}
-                      >
-                        {lang === 'ar' ? 'التالي' : 'Continue'}
-                        <Icon name="arrow" className={arrowNudge} />
-                      </button>
-                    ) : (
-                      <button type="submit" className={cx(btnBase, btnPrimary, 'rounded-2xl px-7 py-3.5')}>
-                        {copy.submit}
-                        <Icon name="arrow" className={arrowNudge} />
-                      </button>
-                    )}
-                  </div>
-                </form>
-              </>
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <Field label={copy.username} error={errors.username} htmlFor="courier-username" required>
+                          <input
+                            id="courier-username"
+                            dir="ltr"
+                            autoComplete="username"
+                            className={cx(fieldClass, 'px-4')}
+                            placeholder={copy.usernamePh}
+                            value={courierForm.username}
+                            onChange={(e) => setCourierForm({ ...courierForm, username: e.target.value })}
+                          />
+                        </Field>
+                        <Field label={copy.password} error={errors.password} htmlFor="courier-password" required>
+                          <div className="relative">
+                            <input
+                              id="courier-password"
+                              type={showPass ? 'text' : 'password'}
+                              autoComplete="new-password"
+                              dir="ltr"
+                              className={cx(fieldClass, 'ps-4 pe-11')}
+                              placeholder={copy.passwordPh}
+                              value={courierForm.password}
+                              onChange={(e) => setCourierForm({ ...courierForm, password: e.target.value })}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowPass((v) => !v)}
+                              className="absolute end-3 top-1/2 -translate-y-1/2 text-mist transition hover:text-ink"
+                              aria-label={showPass ? 'Hide password' : 'Show password'}
+                            >
+                              <Icon name={showPass ? 'eye' : 'eyeOff'} className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </Field>
+                      </div>
+
+                      <Field label={copy.address} htmlFor="courier-address">
+                        <input
+                          id="courier-address"
+                          className={cx(fieldClass, 'px-4')}
+                          placeholder={copy.addressPh}
+                          value={courierForm.address}
+                          onChange={(e) => setCourierForm({ ...courierForm, address: e.target.value })}
+                        />
+                      </Field>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                <div className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-5">
+                  <button
+                    type="button"
+                    onClick={resetCurrentForm}
+                    className={cx(btnBase, btnGhost, 'rounded-2xl px-4 py-2.5 text-xs sm:px-5 sm:py-3 sm:text-sm')}
+                  >
+                    {copy.reset}
+                  </button>
+                  <button
+                    type="submit"
+                    className={cx(btnBase, btnPrimary, 'rounded-2xl px-5 py-2.5 text-xs sm:px-7 sm:py-3.5 sm:text-sm')}
+                  >
+                    {role === 'client' ? copy.submitClient : copy.submitCourier}
+                    <Icon name="arrow" className={arrowNudge} />
+                  </button>
+                </div>
+              </form>
             )}
           </div>
         </Reveal>

@@ -28,6 +28,14 @@ export type IconName =
   | 'mail'
   | 'chat'
   | 'refresh'
+  | 'call'
+  | 'eyeOff'
+  | 'apple'
+  | 'android'
+  | 'linkedin'
+  | 'facebook'
+  | 'instagram'
+  | 'x'
 
 export function Icon({ name, className = 'h-5 w-5' }: { name: IconName; className?: string }) {
   const common = { viewBox: '0 0 24 24', className, 'aria-hidden': true as const, fill: 'none' }
@@ -233,6 +241,67 @@ export function Icon({ name, className = 'h-5 w-5' }: { name: IconName; classNam
       return (
         <svg {...common}>
           <path d="M19 12a7 7 0 1 1-2.05-4.95M19 4.5V9h-4.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )
+    case 'call':
+      return (
+        <svg {...common}>
+          <path
+            d="M5.5 4.5h3.2l1.6 3.8-2 1.6a13 13 0 0 0 5.8 5.8l1.6-2 3.8 1.6v3.2a1.8 1.8 0 0 1-1.9 1.8A15.5 15.5 0 0 1 3.7 6.4 1.8 1.8 0 0 1 5.5 4.5Z"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+        </svg>
+      )
+    case 'eyeOff':
+      return (
+        <svg {...common}>
+          <path
+            d="M3 3l18 18M10.6 10.6a2.4 2.4 0 0 0 3.3 3.3M9.9 6.7A10.7 10.7 0 0 1 12 6.5c6 0 9.5 5.5 9.5 5.5a16.8 16.8 0 0 1-3.4 3.9M6.2 8.2A16.2 16.2 0 0 0 2.5 12S6 17.5 12 17.5c1.3 0 2.5-.3 3.6-.7"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      )
+    case 'apple':
+      return (
+        <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="currentColor">
+          <path d="M16.37 12.68c-.02-2.2 1.8-3.27 1.88-3.32-1.03-1.5-2.62-1.7-3.18-1.73-1.34-.14-2.64.8-3.32.8-.7 0-1.76-.79-2.9-.76-1.47.02-2.84.87-3.6 2.19-1.55 2.69-.4 6.66 1.1 8.83.75 1.07 1.63 2.27 2.78 2.23 1.13-.05 1.55-.72 2.91-.72 1.35 0 1.74.72 2.92.69 1.21-.02 1.97-1.08 2.7-2.16.87-1.25 1.22-2.48 1.24-2.54-.03-.01-2.51-.96-2.53-3.51Zm-2.19-6.43c.61-.75 1.03-1.78.91-2.82-.88.04-1.96.59-2.59 1.33-.55.64-1.05 1.7-.92 2.71.99.08 1.99-.49 2.6-1.22Z" />
+        </svg>
+      )
+    case 'android':
+      return (
+        <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="currentColor">
+          <path d="M4.6 3.55a1.2 1.2 0 0 0-.6 1.05v14.8a1.2 1.2 0 0 0 .6 1.05l.12.06L13 12.2v-.4L4.72 3.5l-.12.05Zm11.27 11.24-2.77-2.77v-.04l2.77-2.77.08.05 3.28 1.86c.94.53.94 1.4 0 1.93l-3.28 1.87-.08-.13Zm-1.01 1.01L13.1 14 5.73 21.37c.3.26.78.28 1.31-.02l7.82-5.55Zm0-7.6L7.04 2.65c-.53-.3-1.01-.28-1.31-.02L13.1 10l1.76-1.8Z" />
+        </svg>
+      )
+    case 'linkedin':
+      return (
+        <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="currentColor">
+          <path d="M6.94 8.5H3.56V19.5h3.38V8.5ZM5.25 3.5a1.96 1.96 0 1 0 0 3.92 1.96 1.96 0 0 0 0-3.92ZM20.44 13.02c0-3.04-1.62-4.78-4.18-4.78-1.93 0-2.8 1.06-3.28 1.8V8.5H9.6c.04.95 0 11 0 11h3.38v-6.14c0-.33.02-.66.12-.9.26-.66.86-1.34 1.86-1.34 1.31 0 1.84 1 1.84 2.47v5.91h3.38v-6.48h.26Z" />
+        </svg>
+      )
+    case 'facebook':
+      return (
+        <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="currentColor">
+          <path d="M13.5 21v-8.2h2.75l.41-3.2H13.5V7.56c0-.93.26-1.56 1.59-1.56h1.7V3.14c-.3-.04-1.31-.13-2.48-.13-2.46 0-4.14 1.5-4.14 4.25V9.6H7.4v3.2h2.77V21h3.33Z" />
+        </svg>
+      )
+    case 'instagram':
+      return (
+        <svg {...common}>
+          <rect x="3.5" y="3.5" width="17" height="17" rx="5" stroke="currentColor" strokeWidth="1.7" />
+          <circle cx="12" cy="12" r="3.8" stroke="currentColor" strokeWidth="1.7" />
+          <circle cx="17.2" cy="6.8" r="1" fill="currentColor" />
+        </svg>
+      )
+    case 'x':
+      return (
+        <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="currentColor">
+          <path d="M18.24 3.5h2.98l-6.51 7.44L22.36 21h-6l-4.7-6.14L6.28 21H3.3l6.96-7.95L2.94 3.5h6.15l4.24 5.61L18.24 3.5Zm-1.05 15.72h1.65L8.18 5.19H6.41l10.78 14.03Z" />
         </svg>
       )
   }

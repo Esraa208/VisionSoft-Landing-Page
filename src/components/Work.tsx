@@ -22,7 +22,7 @@ interface HubRegion {
 const REGIONS: HubRegion[] = [
   {
     id: 'cairo',
-    label: { ar: 'القاهرة الكبرى', en: 'Greater Cairo' },
+    label: { ar: 'القاهرة والجيزة', en: 'Cairo & Giza' },
     x: 245,
     y: 135,
     eta: { ar: 'نفس اليوم', en: 'Same Day' },
@@ -301,9 +301,9 @@ function LiveNetworkHub({ copy, lang }: { copy: Copy['work']; lang: Lang }) {
                 {/* Hub Label Pill */}
                 <g transform={`translate(${hub.x}, ${hub.y - 17})`}>
                   <rect
-                    x="-46"
+                    x="-50"
                     y="-12"
-                    width="92"
+                    width="100"
                     height="20"
                     rx="10"
                     fill={isActive ? 'rgba(255,255,255,0.16)' : 'rgba(5,14,26,0.78)'}
@@ -335,7 +335,7 @@ function LiveNetworkHub({ copy, lang }: { copy: Copy['work']; lang: Lang }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.25, ease: EASE_OUT }}
-            className="relative z-10 mt-2 grid grid-cols-3 gap-2 border-t border-white/10 pt-3 text-center"
+            className="relative z-10 mt-2 grid grid-cols-2 gap-2 border-t border-white/10 pt-3 text-center"
           >
             <div className="rounded-xl bg-white/[0.04] px-2 py-2">
               <p className="text-[10px] text-white/50">{lang === 'ar' ? 'زمن التوصيل' : 'Avg Delivery'}</p>
@@ -345,12 +345,6 @@ function LiveNetworkHub({ copy, lang }: { copy: Copy['work']; lang: Lang }) {
               <p className="text-[10px] text-white/50">{lang === 'ar' ? 'دقة المواعيد' : 'On-Time SLA'}</p>
               <p className="mt-0.5 font-display text-xs font-extrabold text-go sm:text-sm" dir="ltr">
                 {activeHub.sla}
-              </p>
-            </div>
-            <div className="rounded-xl bg-white/[0.04] px-2 py-2">
-              <p className="text-[10px] text-white/50">{lang === 'ar' ? 'أسطول نشط' : 'Active Fleet'}</p>
-              <p className="mt-0.5 font-display text-xs font-extrabold text-signal-bright sm:text-sm" dir="ltr">
-                {activeHub.fleet}
               </p>
             </div>
           </motion.div>
@@ -389,7 +383,7 @@ function LiveNetworkHub({ copy, lang }: { copy: Copy['work']; lang: Lang }) {
         })}
       </div>
 
-      {/* Live Dispatch Activity Ticker */}
+      {/* Live Dispatch Activity Ticker (Commented out)
       <div className="relative z-10 mt-4 flex items-center gap-2.5 overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-xs">
         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-signal/20 text-signal-bright">
           <Icon name="truck" className="h-3.5 w-3.5" />
@@ -409,6 +403,7 @@ function LiveNetworkHub({ copy, lang }: { copy: Copy['work']; lang: Lang }) {
           </AnimatePresence>
         </div>
       </div>
+      */}
     </motion.div>
   )
 }

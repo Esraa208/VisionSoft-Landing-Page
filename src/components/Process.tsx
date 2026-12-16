@@ -54,7 +54,7 @@ export function Process({ copy, lang }: { copy: Copy['process']; lang: Lang }) {
                     </span>
 
                     <div className="relative flex items-center justify-between gap-3">
-                      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-signal-soft text-signal-deep ring-1 ring-signal/15 transition-all duration-300 group-hover:bg-signal group-hover:text-white group-hover:shadow-[0_10px_24px_-8px_rgba(255,84,18,0.65)]">
+                      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-signal-soft text-signal-deep ring-1 ring-signal/15 transition-all duration-300 group-hover:bg-signal group-hover:text-white group-hover:shadow-[0_10px_24px_-8px_color-mix(in_srgb,var(--color-signal)_65%,transparent)]">
                         <Icon name={icons[index] ?? 'spark'} className="h-5 w-5" />
                       </span>
                       <span

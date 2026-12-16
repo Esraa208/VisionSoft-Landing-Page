@@ -29,7 +29,7 @@ export function LoginCard({ copy, lang }: { copy: Copy; lang: Lang }) {
   }
 
   return (
-    <main id="main" className="relative grid min-h-screen place-items-center overflow-hidden bg-[#050d17] px-4 py-24 text-white sm:px-5 sm:py-32">
+    <main id="main" className="relative grid min-h-screen place-items-center overflow-hidden bg-ink px-4 py-24 text-white sm:px-5 sm:py-32">
       <DeliveryBackdrop />
 
       <motion.form
@@ -42,7 +42,7 @@ export function LoginCard({ copy, lang }: { copy: Copy; lang: Lang }) {
         <div aria-hidden="true" className="scan-beam pointer-events-none absolute inset-x-0 top-0 h-[2px]" />
 
         <div className="flex flex-col items-center text-center">
-          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-signal to-signal-bright text-white shadow-[0_14px_30px_-10px_rgba(255,84,18,0.8)]">
+          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-signal to-signal-bright text-white shadow-[0_14px_30px_-10px_color-mix(in_srgb,var(--color-signal)_80%,transparent)]">
             <Mark className="h-9 w-9" />
           </span>
           <h1 className={cx('mt-5 text-2xl font-extrabold text-white', displayFont(lang))}>

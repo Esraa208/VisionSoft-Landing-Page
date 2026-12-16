@@ -87,7 +87,7 @@ export function Nav({
           'mx-auto flex h-12 max-w-6xl items-center justify-between gap-2 rounded-full border ps-2.5 pe-1.5 transition-all duration-300 sm:h-15 sm:gap-3 sm:ps-4 sm:pe-2',
           isLightMode
             ? 'border-ink/10 bg-white/92 text-ink shadow-[0_14px_38px_-18px_rgba(6,16,27,0.28)] backdrop-blur-xl'
-            : 'border-white/12 bg-[#071424]/78 text-white shadow-[0_18px_44px_-20px_rgba(0,0,0,0.65)] backdrop-blur-xl',
+            : 'border-white/12 bg-ink/85 text-white shadow-[0_18px_44px_-20px_rgba(0,0,0,0.65)] backdrop-blur-xl',
         )}
       >
         <a href="#top" className="group flex items-center gap-2 sm:gap-2.5" onClick={close}>
@@ -230,7 +230,7 @@ export function Nav({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.98 }}
             transition={{ duration: 0.25, ease: EASE_OUT }}
-            className="mx-auto mt-2.5 max-w-6xl rounded-3xl border border-white/12 bg-[#081626]/96 p-3.5 text-white shadow-2xl backdrop-blur-2xl xl:hidden"
+            className="mx-auto mt-2.5 max-w-6xl rounded-3xl border border-white/12 bg-ink/96 p-3.5 text-white shadow-2xl backdrop-blur-2xl xl:hidden"
             aria-label="Mobile"
           >
             <ul className="grid gap-1">

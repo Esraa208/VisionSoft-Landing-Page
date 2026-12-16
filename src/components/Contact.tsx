@@ -170,6 +170,18 @@ export function Contact({ copy, lang }: { copy: Copy['contact']; lang: Lang }) {
     }
   }
 
+  const hasWhatsapp = Boolean(copy.whatsappPhone)
+  const hasEmail = Boolean(copy.studioEmail)
+  const hasPhone = Boolean(copy.callPhone.display && copy.callPhone.href)
+  const channelCount = [hasWhatsapp, hasEmail, hasPhone].filter(Boolean).length
+
+  const channelGridClass =
+    channelCount === 1
+      ? 'mx-auto max-w-md grid-cols-1'
+      : channelCount === 2
+        ? 'mx-auto max-w-3xl md:grid-cols-2'
+        : 'md:grid-cols-3'
+
   const whatsappHref = `https://wa.me/${copy.whatsappPhone}?text=${encodeURIComponent(message)}`
   const mailHref = `mailto:${copy.studioEmail}?subject=${encodeURIComponent(activeTitle)}&body=${encodeURIComponent(message)}`
 
@@ -188,62 +200,70 @@ export function Contact({ copy, lang }: { copy: Copy['contact']; lang: Lang }) {
       <div className="relative mx-auto max-w-6xl">
         <SectionHeading eyebrow={copy.eyebrow} title={copy.title} lede={copy.lede} lang={lang} />
 
-        {/* Direct Contact Strip: 1. WhatsApp, 2. Email, 3. Single Call Card with 2 Numbers */}
-        <Reveal delay={0.08} className="mx-auto mt-8 max-w-4xl">
-          <p className="text-center text-xs font-bold uppercase tracking-wider text-mist">{copy.reachTitle}</p>
-          <ul className="mt-3 grid gap-3 md:grid-cols-3">
-            <li>
-              <SpotlightCard className="h-full rounded-2xl bg-card ring-1 ring-ink/8 transition hover:ring-go/40">
-                <a
-                  href={`https://wa.me/${copy.whatsappPhone}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex h-full items-center gap-3 px-3.5 py-3 sm:gap-3.5 sm:px-4 sm:py-4"
-                >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-go-soft text-go-deep sm:h-11 sm:w-11">
-                    <Icon name="chat" className="h-4 w-4 sm:h-5 sm:w-5" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-xs font-semibold text-mist">{copy.whatsappLabel}</span>
-                    <span dir="ltr" className="font-display text-xs font-bold text-ink sm:text-sm">
-                      +{copy.whatsappPhone}
-                    </span>
-                  </span>
-                </a>
-              </SpotlightCard>
-            </li>
-            <li>
-              <SpotlightCard className="h-full rounded-2xl bg-card ring-1 ring-ink/8 transition hover:ring-signal/40">
-                <a href={`mailto:${copy.studioEmail}`} className="flex h-full items-center gap-3 px-3.5 py-3 sm:gap-3.5 sm:px-4 sm:py-4">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-signal-soft text-signal-deep sm:h-11 sm:w-11">
-                    <Icon name="mail" className="h-4 w-4 sm:h-5 sm:w-5" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-xs font-semibold text-mist">{copy.emailLabel}</span>
-                    <span dir="ltr" className="block truncate text-xs font-bold text-ink sm:text-sm">
-                      {copy.studioEmail}
-                    </span>
-                  </span>
-                </a>
-              </SpotlightCard>
-            </li>
-            <li>
-              <SpotlightCard className="h-full rounded-2xl bg-card ring-1 ring-ink/8 transition hover:ring-route/40">
-                <a href={copy.callPhone.href} className="flex h-full items-center gap-3 px-3.5 py-3 sm:gap-3.5 sm:px-4 sm:py-4">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-route-soft text-route-deep sm:h-11 sm:w-11">
-                    <Icon name="call" className="h-4 w-4 sm:h-5 sm:w-5" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-xs font-semibold text-mist">{copy.callLabel}</span>
-                    <span dir="ltr" className="font-display text-xs font-bold text-ink sm:text-sm">
-                      {copy.callPhone.display}
-                    </span>
-                  </span>
-                </a>
-              </SpotlightCard>
-            </li>
-          </ul>
-        </Reveal>
+        {/* Direct Contact Strip */}
+        {channelCount > 0 && (
+          <Reveal delay={0.08} className="mx-auto mt-8 max-w-4xl">
+            <p className="text-center text-xs font-bold uppercase tracking-wider text-mist">{copy.reachTitle}</p>
+            <ul className={cx('mt-3 grid gap-3', channelGridClass)}>
+              {hasEmail && (
+                <li>
+                  <SpotlightCard className="h-full rounded-2xl bg-card ring-1 ring-ink/8 transition hover:ring-signal/40">
+                    <a href={`mailto:${copy.studioEmail}`} className="flex h-full items-center gap-3 px-3.5 py-3 sm:gap-3.5 sm:px-4 sm:py-4">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-signal-soft text-signal-deep sm:h-11 sm:w-11">
+                        <Icon name="mail" className="h-4 w-4 sm:h-5 sm:w-5" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-xs font-semibold text-mist">{copy.emailLabel}</span>
+                        <span dir="ltr" className="block truncate text-xs font-bold text-ink sm:text-sm">
+                          {copy.studioEmail}
+                        </span>
+                      </span>
+                    </a>
+                  </SpotlightCard>
+                </li>
+              )}
+              {hasWhatsapp && (
+                <li>
+                  <SpotlightCard className="h-full rounded-2xl bg-card ring-1 ring-ink/8 transition hover:ring-go/40">
+                    <a
+                      href={`https://wa.me/${copy.whatsappPhone}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex h-full items-center gap-3 px-3.5 py-3 sm:gap-3.5 sm:px-4 sm:py-4"
+                    >
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-go-soft text-go-deep sm:h-11 sm:w-11">
+                        <Icon name="chat" className="h-4 w-4 sm:h-5 sm:w-5" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-xs font-semibold text-mist">{copy.whatsappLabel}</span>
+                        <span dir="ltr" className="font-display text-xs font-bold text-ink sm:text-sm">
+                          +{copy.whatsappPhone}
+                        </span>
+                      </span>
+                    </a>
+                  </SpotlightCard>
+                </li>
+              )}
+              {hasPhone && (
+                <li>
+                  <SpotlightCard className="h-full rounded-2xl bg-card ring-1 ring-ink/8 transition hover:ring-route/40">
+                    <a href={copy.callPhone.href} className="flex h-full items-center gap-3 px-3.5 py-3 sm:gap-3.5 sm:px-4 sm:py-4">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-route-soft text-route-deep sm:h-11 sm:w-11">
+                        <Icon name="call" className="h-4 w-4 sm:h-5 sm:w-5" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-xs font-semibold text-mist">{copy.callLabel}</span>
+                        <span dir="ltr" className="font-display text-xs font-bold text-ink sm:text-sm">
+                          {copy.callPhone.display}
+                        </span>
+                      </span>
+                    </a>
+                  </SpotlightCard>
+                </li>
+              )}
+            </ul>
+          </Reveal>
+        )}
 
         {/* Dual Role Registration Card (Shipper / Client & Courier) */}
         <Reveal delay={0.14} className="mx-auto mt-6 max-w-4xl">
@@ -297,21 +317,27 @@ export function Contact({ copy, lang }: { copy: Copy['contact']; lang: Lang }) {
                 </span>
                 <h3 className={cx('mt-5 text-2xl font-extrabold', displayFont(lang))}>{copy.successTitle}</h3>
                 <p className="mx-auto mt-2.5 max-w-md text-sm leading-relaxed text-mist">{copy.successBody}</p>
-                <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                  <a
-                    href={whatsappHref}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-go-deep px-5 py-3.5 text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-go"
-                  >
-                    <Icon name="chat" className="h-4 w-4" />
-                    {copy.whatsapp}
-                  </a>
-                  <a href={mailHref} className={cx(btnBase, btnGhost, 'flex-1 rounded-2xl px-5 py-3.5')}>
-                    <Icon name="mail" className="h-4 w-4" />
-                    {copy.emailCta}
-                  </a>
-                </div>
+                {(hasWhatsapp || hasEmail) && (
+                  <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                    {hasWhatsapp && (
+                      <a
+                        href={whatsappHref}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-go-deep px-5 py-3.5 text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-go"
+                      >
+                        <Icon name="chat" className="h-4 w-4" />
+                        {copy.whatsapp}
+                      </a>
+                    )}
+                    {hasEmail && (
+                      <a href={mailHref} className={cx(btnBase, btnGhost, 'flex-1 rounded-2xl px-5 py-3.5')}>
+                        <Icon name="mail" className="h-4 w-4" />
+                        {copy.emailCta}
+                      </a>
+                    )}
+                  </div>
+                )}
                 <button
                   type="button"
                   className="mt-5 text-sm font-bold text-signal-deep underline underline-offset-4 transition hover:text-signal"

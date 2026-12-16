@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
+import { useCompany } from '../config/CompanyContext'
 import type { Copy, Lang } from '../content'
 import { cx } from '../cx'
 import { Icon, type IconName } from './Icon'
@@ -11,8 +12,10 @@ const assuranceIcons: IconName[] = ['shield', 'clock', 'wallet']
 const stageProgress = [14, 44, 74, 100]
 
 export function Hero({ copy, lang }: { copy: Copy['hero']; lang: Lang }) {
+  const company = useCompany()
   const [activeStage, setActiveStage] = useState(2)
   const [paused, setPaused] = useState(false)
+  const govCount = company.governorates[lang].length
 
   useEffect(() => {
     if (paused) return
@@ -147,10 +150,16 @@ export function Hero({ copy, lang }: { copy: Copy['hero']; lang: Lang }) {
             </span>
             <div className="text-start">
               <p className="font-display text-[11px] font-bold text-white" dir="ltr">
-                LIVE GPS • 99.4%
+                LIVE GPS • {company.slaRate ?? '99.4%'}
               </p>
               <p className="text-[10px] text-white/60">
-                {lang === 'ar' ? 'تغطية 27 محافظة' : '27 Governorates Active'}
+                {govCount > 0
+                  ? lang === 'ar'
+                    ? `تغطية ${govCount} محافظة`
+                    : `${govCount} Governorates Active`
+                  : lang === 'ar'
+                    ? 'تغطية شاملة'
+                    : 'Nationwide Coverage'}
               </p>
             </div>
           </motion.div>
@@ -233,7 +242,7 @@ export function Hero({ copy, lang }: { copy: Copy['hero']; lang: Lang }) {
                           className={cx(
                             'flex h-8 w-8 items-center justify-center rounded-full transition-colors sm:h-10 sm:w-10',
                             state === 'done' && 'bg-go/20 text-go ring-1 ring-go/40',
-                            state === 'current' && 'bg-signal text-white shadow-[0_0_20px_rgba(255,84,18,0.65)]',
+                            state === 'current' && 'bg-signal text-white shadow-[0_0_20px_color-mix(in_srgb,var(--color-signal)_65%,transparent)]',
                             state === 'upcoming' && 'bg-white/6 text-white/40 ring-1 ring-white/10 group-hover:text-white/75',
                           )}
                         >

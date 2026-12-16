@@ -36,6 +36,7 @@ export type IconName =
   | 'facebook'
   | 'instagram'
   | 'x'
+  | 'lock'
 
 export function Icon({ name, className = 'h-5 w-5' }: { name: IconName; className?: string }) {
   const common = { viewBox: '0 0 24 24', className, 'aria-hidden': true as const, fill: 'none' }
@@ -302,6 +303,14 @@ export function Icon({ name, className = 'h-5 w-5' }: { name: IconName; classNam
       return (
         <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="currentColor">
           <path d="M18.24 3.5h2.98l-6.51 7.44L22.36 21h-6l-4.7-6.14L6.28 21H3.3l6.96-7.95L2.94 3.5h6.15l4.24 5.61L18.24 3.5Zm-1.05 15.72h1.65L8.18 5.19H6.41l10.78 14.03Z" />
+        </svg>
+      )
+    case 'lock':
+      return (
+        <svg {...common}>
+          <rect x="4.5" y="10.5" width="15" height="9.5" rx="2.5" stroke="currentColor" strokeWidth="1.6" />
+          <path d="M8 10.5V7.8a4 4 0 1 1 8 0v2.7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          <circle cx="12" cy="15.2" r="1.2" fill="currentColor" />
         </svg>
       )
   }

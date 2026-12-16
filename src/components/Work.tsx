@@ -1,11 +1,27 @@
 import { useEffect, useState, type MouseEvent } from 'react'
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
+import { useCompany } from '../config/CompanyContext'
 import type { Copy, Lang } from '../content'
 import { cx } from '../cx'
 import { Icon } from './Icon'
 import { Mark } from './Mark'
 import { EASE_OUT, Reveal, SpotlightCard } from './Motion'
 import { SectionHeading } from './SectionHeading'
+
+interface RegionCoord {
+  x: number
+  y: number
+  color: string
+}
+
+const REGION_LAYOUT: Record<string, RegionCoord> = {
+  cairo: { x: 245, y: 135, color: '#FF5412' },
+  alex: { x: 105, y: 78, color: '#0EA5E9' },
+  delta: { x: 375, y: 92, color: '#10B981' },
+  upper: { x: 270, y: 230, color: '#FFB020' },
+}
+
+const FALLBACK_COORDS: RegionCoord[] = Object.values(REGION_LAYOUT)
 
 interface HubRegion {
   id: string
@@ -14,69 +30,8 @@ interface HubRegion {
   y: number
   eta: { ar: string; en: string }
   sla: string
-  fleet: string
-  event: { ar: string; en: string }
   color: string
 }
-
-const REGIONS: HubRegion[] = [
-  {
-    id: 'cairo',
-    label: { ar: 'القاهرة والجيزة', en: 'Cairo & Giza' },
-    x: 245,
-    y: 135,
-    eta: { ar: 'نفس اليوم', en: 'Same Day' },
-    sla: '99.6%',
-    fleet: '140+',
-    event: {
-      ar: 'تم استلام 38 شحنة من مركز القاهرة الرئيسي • الآن',
-      en: '38 parcels dispatched from Cairo Central Hub • Just now',
-    },
-    color: '#FF5412',
-  },
-  {
-    id: 'alex',
-    label: { ar: 'الإسكندرية', en: 'Alexandria' },
-    x: 105,
-    y: 78,
-    eta: { ar: '24 ساعة', en: '24 Hours' },
-    sla: '99.4%',
-    fleet: '65+',
-    event: {
-      ar: 'شحنة #VS-8841 وصلت مخزن الإسكندرية • منذ دقيقة',
-      en: 'Parcel #VS-8841 arrived at Alexandria Hub • 1m ago',
-    },
-    color: '#0EA5E9',
-  },
-  {
-    id: 'delta',
-    label: { ar: 'الدلتا والقناة', en: 'Delta & Canal' },
-    x: 375,
-    y: 92,
-    eta: { ar: '24 ساعة', en: '24 Hours' },
-    sla: '99.2%',
-    fleet: '85+',
-    event: {
-      ar: 'تسليم مؤكد وتحصيل فوري في المنصورة • منذ دقيقتين',
-      en: 'Verified delivery & COD settled in Mansoura • 2m ago',
-    },
-    color: '#10B981',
-  },
-  {
-    id: 'upper',
-    label: { ar: 'صعيد مصر', en: 'Upper Egypt' },
-    x: 270,
-    y: 230,
-    eta: { ar: '48 ساعة', en: '48 Hours' },
-    sla: '98.9%',
-    fleet: '55+',
-    event: {
-      ar: 'انطلاق قافلة التوصيل السريع إلى أسيوط • الآن',
-      en: 'Express linehaul departed toward Asyut • Active',
-    },
-    color: '#FFB020',
-  },
-]
 
 const ROUTES = [
   { id: 'r1', d: 'M 245 135 Q 175 82 105 78', from: '#FF5412', to: '#0EA5E9', dur: '3.4s' },
@@ -112,7 +67,7 @@ export function Work({ copy, lang }: { copy: Copy['work']; lang: Lang }) {
                   transition={{ duration: 0.25, ease: EASE_OUT }}
                 >
                   <SpotlightCard className="group flex items-center gap-3.5 rounded-2xl bg-white/90 px-4 py-3.5 shadow-[0_14px_34px_-24px_rgba(6,16,27,0.22)] ring-1 ring-ink/8 backdrop-blur-md transition-shadow hover:shadow-[0_22px_48px_-24px_rgba(6,16,27,0.28)] sm:gap-4 sm:px-5 sm:py-5">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-signal to-signal-bright text-white shadow-[0_10px_22px_-8px_rgba(255,84,18,0.7)] transition-transform duration-300 group-hover:scale-110 sm:h-11 sm:w-11">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-signal to-signal-bright text-white shadow-[0_10px_22px_-8px_color-mix(in_srgb,var(--color-signal)_70%,transparent)] transition-transform duration-300 group-hover:scale-110 sm:h-11 sm:w-11">
                       <Icon name="check" className="h-4 w-4 sm:h-5 sm:w-5" />
                     </span>
                     <span className="text-sm font-bold text-ink sm:text-base">{item.title}</span>
@@ -133,8 +88,13 @@ export function Work({ copy, lang }: { copy: Copy['work']; lang: Lang }) {
 }
 
 function LiveNetworkHub({ copy, lang }: { copy: Copy['work']; lang: Lang }) {
+  const company = useCompany()
   const [activeIndex, setActiveIndex] = useState(0)
   const [paused, setPaused] = useState(false)
+  const brandName = company.brand.name[lang]
+  const primaryColor = company.theme.primary
+  const secondaryColor = company.theme.secondary
+  const accentColor = company.theme.accent
 
   // Subtle 3D tilt physics
   const mouseX = useMotionValue(0)
@@ -142,13 +102,25 @@ function LiveNetworkHub({ copy, lang }: { copy: Copy['work']; lang: Lang }) {
   const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [4, -4]), { stiffness: 180, damping: 24 })
   const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-4, 4]), { stiffness: 180, damping: 24 })
 
+  const regions: HubRegion[] = company.networkRegions.map((region, idx) => {
+    const layout = REGION_LAYOUT[region.id] ?? FALLBACK_COORDS[idx % FALLBACK_COORDS.length]
+    return {
+      ...region,
+      x: layout.x,
+      y: layout.y,
+      color: layout.color,
+    }
+  })
+
+  const safeIndex = regions.length > 0 ? activeIndex % regions.length : 0
+
   useEffect(() => {
-    if (paused) return
+    if (paused || regions.length <= 1) return
     const id = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % REGIONS.length)
+      setActiveIndex((prev) => (prev + 1) % regions.length)
     }, 3400)
     return () => window.clearInterval(id)
-  }, [paused])
+  }, [paused, regions.length])
 
   function handleMouseMove(event: MouseEvent<HTMLDivElement>) {
     const rect = event.currentTarget.getBoundingClientRect()
@@ -162,7 +134,17 @@ function LiveNetworkHub({ copy, lang }: { copy: Copy['work']; lang: Lang }) {
     setPaused(false)
   }
 
-  const activeHub = REGIONS[activeIndex]
+  const resolveHubColor = (hub: HubRegion) =>
+    hub.id === 'cairo'
+      ? primaryColor
+      : hub.id === 'alex'
+        ? secondaryColor
+        : hub.id === 'upper'
+          ? accentColor
+          : hub.color
+
+  const activeHubBase = regions[safeIndex]
+  const activeHubColor = activeHubBase ? resolveHubColor(activeHubBase) : primaryColor
 
   return (
     <motion.div
@@ -170,7 +152,7 @@ function LiveNetworkHub({ copy, lang }: { copy: Copy['work']; lang: Lang }) {
       onMouseMove={handleMouseMove}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={handleMouseLeave}
-      className="relative overflow-hidden rounded-3xl border border-white/12 bg-gradient-to-br from-[#0c2038] via-[#071526] to-[#050d17] p-4 text-white shadow-[0_34px_90px_-28px_rgba(6,16,27,0.85)] sm:rounded-[2rem] sm:p-7"
+      className="relative overflow-hidden rounded-3xl border border-white/12 bg-gradient-to-br from-navy via-ink to-ink p-4 text-white shadow-[0_34px_90px_-28px_rgba(6,16,27,0.85)] sm:rounded-[2rem] sm:p-7"
     >
       {/* Top animated scanner beam */}
       <div aria-hidden="true" className="scan-beam pointer-events-none absolute inset-x-0 top-0 h-[2px]" />
@@ -178,7 +160,7 @@ function LiveNetworkHub({ copy, lang }: { copy: Copy['work']; lang: Lang }) {
       {/* Subtle ambient glow tied to active hub color */}
       <motion.div
         aria-hidden="true"
-        animate={{ backgroundColor: activeHub.color }}
+        animate={{ backgroundColor: activeHubColor }}
         transition={{ duration: 0.6 }}
         className="pointer-events-none absolute -end-16 -top-16 h-56 w-56 rounded-full opacity-20 blur-3xl"
       />
@@ -191,7 +173,7 @@ function LiveNetworkHub({ copy, lang }: { copy: Copy['work']; lang: Lang }) {
           </span>
           <div>
             <p className={cx('text-lg font-extrabold leading-tight text-white', lang === 'en' && 'font-display tracking-tight')}>
-              Vision Soft
+              {brandName}
             </p>
             <p className="text-xs text-white/60">{copy.panel}</p>
           </div>
@@ -204,7 +186,7 @@ function LiveNetworkHub({ copy, lang }: { copy: Copy['work']; lang: Lang }) {
       </div>
 
       {/* Interactive Live Radar & Animated Cargo Network Map */}
-      <div className="relative mt-5 overflow-hidden rounded-2xl border border-white/10 bg-[#050e1a]/90 p-3">
+      <div className="relative mt-5 overflow-hidden rounded-2xl border border-white/10 bg-ink/90 p-3">
         <div aria-hidden="true" className="map-dots pointer-events-none absolute inset-0 opacity-70" />
 
         {/* Centered rotating radar sweep behind Cairo Hub */}
@@ -215,12 +197,18 @@ function LiveNetworkHub({ copy, lang }: { copy: Copy['work']; lang: Lang }) {
 
         <svg viewBox="0 0 480 270" className="relative z-10 h-44 w-full sm:h-60" fill="none">
           <defs>
-            {ROUTES.map((route) => (
-              <linearGradient key={route.id} id={`grad-${route.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor={route.from} />
-                <stop offset="100%" stopColor={route.to} />
-              </linearGradient>
-            ))}
+            {ROUTES.map((route) => {
+              const fromColor =
+                route.from === '#FF5412' ? primaryColor : route.from === '#0EA5E9' ? secondaryColor : route.from
+              const toColor =
+                route.to === '#0EA5E9' ? secondaryColor : route.to === '#FFB020' ? accentColor : route.to
+              return (
+                <linearGradient key={route.id} id={`grad-${route.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor={fromColor} />
+                  <stop offset="100%" stopColor={toColor} />
+                </linearGradient>
+              )
+            })}
             <filter id="glow-packet" x="-50%" y="-50%" width="200%" height="200%">
               <feGaussianBlur stdDeviation="2.5" result="blur" />
               <feMerge>
@@ -257,8 +245,9 @@ function LiveNetworkHub({ copy, lang }: { copy: Copy['work']; lang: Lang }) {
           ))}
 
           {/* Interactive Hub Nodes */}
-          {REGIONS.map((hub, idx) => {
-            const isActive = idx === activeIndex
+          {regions.map((hub, idx) => {
+            const isActive = idx === safeIndex
+            const hubColor = resolveHubColor(hub)
             return (
               <g
                 key={hub.id}
@@ -274,7 +263,7 @@ function LiveNetworkHub({ copy, lang }: { copy: Copy['work']; lang: Lang }) {
                       cx={hub.x}
                       cy={hub.y}
                       r="14"
-                      stroke={hub.color}
+                      stroke={hubColor}
                       strokeWidth="1.5"
                       className="sonar-ring"
                       style={{ transformOrigin: `${hub.x}px ${hub.y}px` }}
@@ -283,7 +272,7 @@ function LiveNetworkHub({ copy, lang }: { copy: Copy['work']; lang: Lang }) {
                       cx={hub.x}
                       cy={hub.y}
                       r="14"
-                      stroke={hub.color}
+                      stroke={hubColor}
                       strokeWidth="1.5"
                       className="sonar-ring-delayed"
                       style={{ transformOrigin: `${hub.x}px ${hub.y}px` }}
@@ -294,8 +283,8 @@ function LiveNetworkHub({ copy, lang }: { copy: Copy['work']; lang: Lang }) {
                   cx={hub.x}
                   cy={hub.y}
                   r={isActive ? 8 : 5.5}
-                  fill={hub.color}
-                  stroke="#050e1a"
+                  fill={hubColor}
+                  stroke={company.theme.darkBg}
                   strokeWidth="2.5"
                 />
                 {/* Hub Label Pill */}
@@ -307,7 +296,7 @@ function LiveNetworkHub({ copy, lang }: { copy: Copy['work']; lang: Lang }) {
                     height="20"
                     rx="10"
                     fill={isActive ? 'rgba(255,255,255,0.16)' : 'rgba(5,14,26,0.78)'}
-                    stroke={isActive ? hub.color : 'rgba(255,255,255,0.14)'}
+                    stroke={isActive ? hubColor : 'rgba(255,255,255,0.14)'}
                     strokeWidth="1"
                   />
                   <text
@@ -330,7 +319,7 @@ function LiveNetworkHub({ copy, lang }: { copy: Copy['work']; lang: Lang }) {
         {/* Live Telemetry Metrics Strip inside the Map */}
         <AnimatePresence mode="wait">
           <motion.div
-            key={activeHub.id}
+            key={activeHubBase.id}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
@@ -339,12 +328,12 @@ function LiveNetworkHub({ copy, lang }: { copy: Copy['work']; lang: Lang }) {
           >
             <div className="rounded-xl bg-white/[0.04] px-2 py-2">
               <p className="text-[10px] text-white/50">{lang === 'ar' ? 'زمن التوصيل' : 'Avg Delivery'}</p>
-              <p className="mt-0.5 text-xs font-bold text-white sm:text-sm">{activeHub.eta[lang]}</p>
+              <p className="mt-0.5 text-xs font-bold text-white sm:text-sm">{activeHubBase.eta[lang]}</p>
             </div>
             <div className="rounded-xl bg-white/[0.04] px-2 py-2">
               <p className="text-[10px] text-white/50">{lang === 'ar' ? 'دقة المواعيد' : 'On-Time SLA'}</p>
               <p className="mt-0.5 font-display text-xs font-extrabold text-go sm:text-sm" dir="ltr">
-                {activeHub.sla}
+                {activeHubBase.sla}
               </p>
             </div>
           </motion.div>
@@ -353,8 +342,8 @@ function LiveNetworkHub({ copy, lang }: { copy: Copy['work']; lang: Lang }) {
 
       {/* Interactive Region Selector Pills */}
       <div className="relative z-10 mt-4 flex flex-wrap gap-2">
-        {REGIONS.map((hub, idx) => {
-          const isActive = idx === activeIndex
+        {regions.map((hub, idx) => {
+          const isActive = idx === safeIndex
           return (
             <button
               key={hub.id}
@@ -374,7 +363,7 @@ function LiveNetworkHub({ copy, lang }: { copy: Copy['work']; lang: Lang }) {
                 <motion.span
                   layoutId="work-region-pill"
                   transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                  className="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-signal to-signal-bright shadow-[0_6px_18px_-6px_rgba(255,84,18,0.85)]"
+                  className="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-signal to-signal-bright shadow-[0_6px_18px_-6px_color-mix(in_srgb,var(--color-signal)_85%,transparent)]"
                 />
               )}
               {hub.label[lang]}
@@ -383,27 +372,7 @@ function LiveNetworkHub({ copy, lang }: { copy: Copy['work']; lang: Lang }) {
         })}
       </div>
 
-      {/* Live Dispatch Activity Ticker (Commented out)
-      <div className="relative z-10 mt-4 flex items-center gap-2.5 overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-xs">
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-signal/20 text-signal-bright">
-          <Icon name="truck" className="h-3.5 w-3.5" />
-        </span>
-        <div className="min-w-0 flex-1 overflow-hidden">
-          <AnimatePresence mode="wait">
-            <motion.p
-              key={activeHub.id}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.28, ease: EASE_OUT }}
-              className="truncate font-medium text-white/85"
-            >
-              {activeHub.event[lang]}
-            </motion.p>
-          </AnimatePresence>
-        </div>
-      </div>
-      */}
+      {/* Live Dispatch Activity Ticker (Commented out) */}
     </motion.div>
   )
 }

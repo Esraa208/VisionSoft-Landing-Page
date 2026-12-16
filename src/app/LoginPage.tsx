@@ -3,7 +3,8 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { MotionConfig } from 'framer-motion'
 import { LoginCard } from '../components/LoginCard'
 import { Nav } from '../components/Nav'
-import { content, type Lang } from '../content'
+import { useCompany } from '../config/CompanyContext'
+import { getCopy, type Lang } from '../content'
 
 function isLang(value: string | undefined): value is Lang {
   return value === 'ar' || value === 'en'
@@ -12,8 +13,9 @@ function isLang(value: string | undefined): value is Lang {
 export function LoginPage() {
   const { locale } = useParams()
   const navigate = useNavigate()
+  const company = useCompany()
   const lang = isLang(locale) ? locale : 'ar'
-  const copy = content[lang]
+  const copy = getCopy(lang, company)
 
   useLayoutEffect(() => {
     document.documentElement.lang = lang

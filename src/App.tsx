@@ -13,7 +13,8 @@ import { Services } from './components/Services'
 import { Stats } from './components/Stats'
 import { Why } from './components/Why'
 import { Work } from './components/Work'
-import { content, type Lang } from './content'
+import { useCompany } from './config/CompanyContext'
+import { getCopy, type Lang } from './content'
 
 interface AppProps {
   lang: Lang
@@ -21,7 +22,8 @@ interface AppProps {
 
 export default function App({ lang }: AppProps) {
   const navigate = useNavigate()
-  const copy = content[lang]
+  const company = useCompany()
+  const copy = getCopy(lang, company)
 
   useLayoutEffect(() => {
     document.documentElement.lang = lang
@@ -34,7 +36,7 @@ export default function App({ lang }: AppProps) {
       <ScrollProgressBar />
       <Nav copy={copy} lang={lang} setLang={(next) => navigate(`/${next}`)} />
       <main id="main">
-        <div className="relative isolate overflow-hidden bg-[#050d17]">
+        <div className="relative isolate overflow-hidden bg-ink">
           <DeliveryBackdrop />
           <Hero copy={copy.hero} lang={lang} />
           <Stats items={copy.stats} governorates={copy.contact.governorates} lang={lang} />

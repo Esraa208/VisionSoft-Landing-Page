@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion'
+import { useCompany } from '../config/CompanyContext'
 import type { Copy, Lang } from '../content'
 import { displayFont } from '../content'
 import { cx } from '../cx'
@@ -9,6 +10,9 @@ import { SectionHeading } from './SectionHeading'
 const icons: IconName[] = ['bolt', 'route', 'shield', 'wallet', 'map', 'headset']
 
 export function Why({ copy, lang }: { copy: Copy['why']; lang: Lang }) {
+  const company = useCompany()
+  const govCount = company.governorates[lang].length
+
   return (
     <section id="why" className="bg-section-why relative overflow-hidden px-4 py-12 sm:px-5 sm:py-20 lg:py-28">
       {/* Frosted daylight mesh + dual drifting aurora orbs */}
@@ -73,7 +77,7 @@ export function Why({ copy, lang }: { copy: Copy['why']; lang: Lang }) {
                         className={cx(
                           'flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-110',
                           isHeroBento
-                            ? 'bg-gradient-to-br from-signal to-signal-bright text-white shadow-[0_10px_24px_-8px_rgba(255,84,18,0.8)]'
+                            ? 'bg-gradient-to-br from-signal to-signal-bright text-white shadow-[0_10px_24px_-8px_color-mix(in_srgb,var(--color-signal)_80%,transparent)]'
                             : isLiveBento
                               ? 'bg-route-soft text-route-deep ring-1 ring-route/20'
                               : index === 2
@@ -89,9 +93,9 @@ export function Why({ copy, lang }: { copy: Copy['why']; lang: Lang }) {
                           <h3 className={cx('text-lg font-bold sm:text-xl', displayFont(lang))}>
                             {point.title}
                           </h3>
-                          {isCoverageBento && (
+                          {isCoverageBento && govCount > 0 && (
                             <span className="rounded-full bg-signal-soft px-2.5 py-0.5 font-display text-xs font-extrabold text-signal-deep">
-                              27 {copy.coverageUnit}
+                              {govCount} {copy.coverageUnit}
                             </span>
                           )}
                         </div>
@@ -110,7 +114,7 @@ export function Why({ copy, lang }: { copy: Copy['why']; lang: Lang }) {
                       <div className="relative mt-6 flex items-center gap-3 border-t border-white/10 pt-4 text-xs text-white/75">
                         <span className="pulse-dot h-2 w-2 rounded-full bg-go" />
                         <span className="font-display font-bold text-white" dir="ltr">
-                          99.4% SLA
+                          {company.slaRate ?? '99.4%'} SLA
                         </span>
                         <span className="text-white/40">•</span>
                         <span>{lang === 'ar' ? 'توصيل فائق الدقة والسرعة' : 'Precision on-time dispatch'}</span>

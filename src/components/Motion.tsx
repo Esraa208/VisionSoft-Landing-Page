@@ -82,8 +82,8 @@ export function SpotlightCard({
           opacity: pos.active ? 1 : 0,
           background:
             tone === 'dark'
-              ? `radial-gradient(360px circle at ${pos.x}px ${pos.y}px, rgba(255, 84, 18, 0.18), transparent 65%)`
-              : `radial-gradient(320px circle at ${pos.x}px ${pos.y}px, rgba(255, 84, 18, 0.09), transparent 65%)`,
+              ? `radial-gradient(360px circle at ${pos.x}px ${pos.y}px, color-mix(in srgb, var(--color-signal) 18%, transparent), transparent 65%)`
+              : `radial-gradient(320px circle at ${pos.x}px ${pos.y}px, color-mix(in srgb, var(--color-signal) 9%, transparent), transparent 65%)`,
         }}
       />
       {children}
